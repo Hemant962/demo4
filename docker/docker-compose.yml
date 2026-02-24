@@ -1,0 +1,27 @@
+version: '3.9'
+services:
+  frontend:
+    build: { context: ../frontend, dockerfile: Dockerfile }
+    ports: ['5173:80']
+    depends_on: [backend]
+
+  backend:
+    build: { context: ../backend, dockerfile: Dockerfile }
+    ports: ['4000:4000']
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/mhms
+      - JWT_SECRET=mhms_secret_2025
+      - AI_ENGINE_URL=http://ai-engine:5001
+    depends_on: [mongo, ai-engine]
+
+  ai-engine:
+    build: { context: ../ai-engine, dockerfile: Dockerfile }
+    ports: ['5001:5001']
+
+  mongo:
+    image: mongo:7
+    ports: ['27017:27017']
+    volumes: [mongo-data:/data/db]
+
+volumes:
+  mongo-data:
